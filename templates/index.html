@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="split-layout">
+    <!-- LEFT SIDE: FORM -->
+    <div class="panel form-panel">
+        <h2>Send a Notification</h2>
+        <form action="/send" method="POST" id="notificationForm">
+            
+            <div class="form-group">
+                <label>Select Implementation Mode:</label>
+                <div class="radio-group">
+                    <label class="radio-btn">
+                        <input type="radio" name="mode" value="without_adapter" required {% if mode == 'without_adapter' %}checked{% endif %}> 
+                        Without Adapter (Tightly Coupled)
+                    </label>
+                    <label class="radio-btn">
+                        <input type="radio" name="mode" value="with_adapter" required {% if mode == 'with_adapter' %}checked{% endif %}> 
+                        With Adapter (Loosely Coupled)
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="channel">Notification Channel:</label>
+                <select name="channel" id="channel" required>
+                    <option value="" disabled {% if not channel %}selected{% endif %}>Select Channel</option>
+                    <option value="email" {% if channel == 'email' %}selected{% endif %}>Email Service</option>
+                    <option value="sms" {% if channel == 'sms' %}selected{% endif %}>SMS Service</option>
+                    <option value="push" {% if channel == 'push' %}selected{% endif %}>Push Notification</option>
+                </select>
+            </div>
+
+            <hr>
+
+            <!-- Dynamic Fields -->
+            <div id="email-fields" class="dynamic-field hidden">
+                <div class="form-group">
+                    <label for="email">Recipient Email:</label>
+                    <input type="email" name="email" id="email" placeholder="alice@example.com" value="{{ user.email if user else '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="subject">Subject:</label>
+                    <input type="text" name="subject" id="subject" placeholder="Welcome Message" value="{{ user.subject if user else '' }}">
+                </div>
+            </div>
+
+            <div id="sms-fields" class="dynamic-field hidden">
+                <div class="form-group">
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" name="phone" id="phone" placeholder="+1234567890" value="{{ user.phone if user else '' }}">
+                </div>
+            </div>
+
+            <div id="push-fields" class="dynamic-field hidden">
+                <div class="form-group">
+                    <label for="user_id">User ID:</label>
+                    <input type="text" name="user_id" id="user_id" placeholder="user_101" value="{{ user.user_id if user else '' }}">
+                </div>
+            </div>
+
+            <div class="form-group" id="message-group" class="hidden">
+                <label for="message">Message Body:</label>
+                <textarea name="message" id="message" rows="4" placeholder="Enter your message here..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit">Send Notification</button>
+        </form>
+    </div>
+
+    <!-- RIGHT SIDE: RESULTS -->
+    <div class="panel result-panel">
+        <h2>Execution Result</h2>
+        {% if result %}
+            <div class="result-box {% if mode == 'with_adapter' %}success-bg{% else %}warning-bg{% endif %}">
+                <h3>Status: {{ result.status | upper }}</h3>
+                <p><strong>Channel:</strong> {{ result.channel | upper }}</p>
+                <p><strong>Details:</strong> {{ result.details }}</p>
+                
+                <div class="code-block">
+                    <span class="code-label">Internal Method Executed by Adaptee:</span>
+                    <code>{{ result.internal_call }}</code>
+                </div>
+
+                {% if result.adapter_used %}
+                <div class="code-block adapter-block">
+                    <span class="code-label">Adapter Interface Called by Client:</span>
+                    <code>{{ result.adapter_used }}</code>
+                </div>
+                {% endif %}
+
+                <div class="explanation-box">
+                    <strong>Educational Note:</strong><br>
+                    {{ result.explanation }}
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>Fill out the form and submit to see how the code executes.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
